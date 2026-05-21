@@ -21,7 +21,7 @@ class User(db.Model):
     email = db.Column(db.String(100), unique=True, nullable=False)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
-# 🔥 CREATE TABLE HERE
+#  CREATE TABLE HERE
 with app.app_context():
     db.create_all()
 
@@ -53,8 +53,8 @@ hands = mp_hands.Hands(
 # ================================
 # Variables
 # ================================
-CHAR_HOLD_TIME = 1.0   # ⏱️ hold letter longer
-GAP_TIME = 2.0         # ⛔ strong pause between letters
+CHAR_HOLD_TIME = 1.0   
+GAP_TIME = 2.0      
 
 current_char = ""
 prev_char = ""
@@ -63,7 +63,7 @@ last_added_time = 0
 
 letter_buffer = []
 
-# 🔥 smoothing
+
 prediction_history = []
 HISTORY_SIZE = 5
 
@@ -134,7 +134,7 @@ def login_submit():
         session['user_logged_in'] = True
         session['username'] = user.username
         
-        # 🔥 Send response to frontend (instead of redirect)
+       
         return jsonify({"status": "success", "message": "Login Successful!"})
     else:
         return jsonify({"status": "error", "message": "Invalid Credentials"}), 401
@@ -146,7 +146,7 @@ def predict():
     global current_char, prev_char, char_start_time
     global letter_buffer, prediction_history, last_added_time
 
-    print("🔥 API CALLED", flush=True)
+    print(" API CALLED", flush=True)
 
     try:
         data = request.json["image"]
@@ -167,7 +167,7 @@ def predict():
         results = hands.process(rgb)
 
         # ================================
-        # ❌ NO HAND → RESET NOISE
+        # NO HAND → RESET NOISE
         # ================================
         if not results.multi_hand_landmarks:
             prediction_history.clear()
@@ -205,7 +205,7 @@ def predict():
         raw_char = letter_encoder.inverse_transform(pred)[0]
 
         # ================================
-        # 🔥 STRONG SMOOTHING (NO NOISE)
+        #  STRONG SMOOTHING (NO NOISE)
         # ================================
         prediction_history.append(raw_char)
 
@@ -214,7 +214,7 @@ def predict():
 
         most_common, count = Counter(prediction_history).most_common(1)[0]
 
-        if count >= 4:   # 🔥 strict filter
+        if count >= 4:  
             current_char = most_common
         else:
             current_char = ""
@@ -224,7 +224,7 @@ def predict():
         current_time = time.time()
 
         # ================================
-        # 🔥 PAUSE-BASED LETTER ADDING
+        #  PAUSE-BASED LETTER ADDING
         # ================================
         if current_char == prev_char and current_char != "":
             if char_start_time is None:
@@ -236,7 +236,7 @@ def predict():
                 if current_time - last_added_time > GAP_TIME:
 
                     letter_buffer.append(current_char)
-                    print("✅ Added:", current_char)
+                    print("Added:", current_char)
 
                     last_added_time = current_time
 
@@ -249,7 +249,7 @@ def predict():
         buffer_str = "".join(letter_buffer)
 
         # ================================
-        # 🔥 SENTENCE PREDICTION
+        #  SENTENCE PREDICTION
         # ================================
         predicted_sentence = ""
 
