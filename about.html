@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | ISL AI Project</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7b2ff7;
+            --secondary: #f107a3;
+            --bg: #0b1120;
+            /* Lightened surface for better text contrast */
+            --surface: rgba(30, 41, 59, 0.7); 
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-dim: #e2e8f0; /* Brighter than the previous grey */
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* --- Hero Section --- */
+        .about-hero {
+            padding: 120px 20px 80px;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(123, 47, 247, 0.15) 0%, transparent 80%);
+        }
+
+        .about-hero h1 { 
+            font-size: 64px; 
+            font-weight: 800; 
+            margin: 0; 
+            letter-spacing: -2px; 
+            /* Added text shadow for depth */
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .about-hero h1 span { 
+            background: linear-gradient(to right, var(--primary), var(--secondary)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(241, 7, 163, 0.3));
+        }
+
+        .about-hero p {
+            color: var(--text-dim);
+            max-width: 700px;
+            margin: 25px auto;
+            font-size: 19px; /* Increased font size */
+            font-weight: 400;
+        }
+
+        /* --- Bento Grid Layout --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            padding: 20px 20px 100px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 40px;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card:hover { 
+            border-color: var(--secondary); 
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(123, 47, 247, 0.2);
+        }
+
+        .full-width { grid-column: span 3; }
+        .two-thirds { grid-column: span 2; }
+
+        .card h3 { 
+            color: #fff; /* Changed to white for visibility */
+            margin-top: 0; 
+            font-size: 26px; 
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .card p { 
+            color: var(--text-dim); 
+            font-size: 17px; /* Increased font size */
+            font-weight: 400;
+        }
+
+        /* --- Tech Pills --- */
+        .tech-stack {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .tech-pill {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .tech-pill:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* --- Roadmap --- */
+        .roadmap {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .step { text-align: center; width: 30%; }
+        .step-num { 
+            width: 50px; height: 50px; 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            border-radius: 15px; 
+            display: flex; align-items: center; 
+            justify-content: center; margin: 0 auto 20px; 
+            font-weight: 800; font-size: 20px;
+            box-shadow: 0 10px 20px rgba(123, 47, 247, 0.4);
+        }
+
+        .step b { font-size: 18px; display: block; margin-bottom: 10px; }
+
+        .btn-back {
+            display: inline-block;
+            margin-top: 60px;
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 12px 30px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+        .btn-back:hover { 
+            color: white; 
+            background: rgba(255,255,255,0.1);
+            transform: translateX(-5px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <section class="about-hero">
+        <h1>The <span>Vision</span> Behind ISL</h1>
+        <p>Bridging the communication gap between the hearing-impaired community and the world through real-time AI interpretation.</p>
+    </section>
+
+    <div class="container">
+        
+        <div class="card two-thirds">
+            <h3>Our Mission</h3>
+            <p>Traditional dictionaries are static. This project creates a <b>dynamic learning environment</b> where users can watch visual guides and immediately verify their signs using our computer-vision engine. We are building a modern bridge for 1.5 million+ ISL users in India.</p>
+        </div>
+
+        <div class="card">
+            <h3>Project Stats</h3>
+            <div style="font-size: 40px; font-weight: 800; color: var(--secondary);">95.4%</div>
+            <p style="font-size: 14px; margin-bottom: 20px;">Model Accuracy</p>
+            <div style="font-size: 40px; font-weight: 800; color: var(--primary);">30fps</div>
+            <p style="font-size: 14px;">Real-time Speed</p>
+        </div>
+
+        <div class="card full-width">
+            <h3>The Tech Engine</h3>
+            <p>We leverage cutting-edge neural networks to transform spatial hand movements into digital text.</p>
+            <div class="tech-stack">
+                <span class="tech-pill">Python</span>
+                <span class="tech-pill">OpenCV</span>
+                <span class="tech-pill">TensorFlow</span>
+                <span class="tech-pill">Flask</span>
+                <span class="tech-pill">MediaPipe</span>
+                <span class="tech-pill">NumPy</span>
+            </div>
+        </div>
+
+        <div class="card full-width">
+            <h3>Development Journey</h3>
+            <div class="roadmap">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <b>Data Lab</b>
+                    <p style="font-size: 14px;">Curating 10k+ images for the ISL dataset.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <b>AI Training</b>
+                    <p style="font-size: 14px;">Optimizing CNN models for gesture recognition.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <b>Deployment</b>
+                    <p style="font-size: 14px;">Scaling the engine for real-time web use.</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="grid-column: span 3; text-align: center;">
+            <a href="/" class="btn-back">← Back to Home</a>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISL Live Interpreter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7b2ff7;
+            --secondary: #f107a3;
+            --accent: #ffd369;
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(123, 47, 247, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(241, 7, 163, 0.1) 0px, transparent 50%);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Header --- */
+        .app-header {
+            width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .status-badge {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; animation: pulse-animation 2s infinite; }
+        @keyframes pulse-animation { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        /* --- Dashboard Layout --- */
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            width: 95%;
+            max-width: 1300px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        /* --- Video Section --- */
+        .video-container {
+            flex: 1.5;
+            position: relative;
+            background: #000;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        #video { width: 100%; height: auto; transform: scaleX(-1); display: block; }
+
+        /* --- Sidebar Panel --- */
+        .side-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .data-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            transition: transform 0.3s ease;
+        }
+
+        .data-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+
+        .label { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 800; letter-spacing: 1.5px; margin-bottom: 8px; }
+        .val { font-size: 32px; font-weight: 800; color: #fff; }
+        
+        #letter { color: var(--accent); font-size: 50px; text-shadow: 0 0 20px rgba(255, 211, 105, 0.3); }
+        #buffer { font-size: 22px; color: #cbd5e1; word-break: break-all; }
+        #sentence { font-size: 26px; color: var(--primary); line-height: 1.4; }
+
+        /* --- Controls --- */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .btn-clear { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .btn-clear:hover { background: #ef4444; color: white; }
+
+        .btn-speak { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; box-shadow: 0 10px 20px -5px rgba(123, 47, 247, 0.4); }
+        .btn-speak:hover { transform: scale(1.03); opacity: 0.9; }
+
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <h2 style="margin:0; letter-spacing:-1px;">🤟 ISL <span style="color:var(--secondary)">Engine</span></h2>
+        <div class="status-badge">
+            <div class="pulse"></div> AI Models Loaded
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <div class="video-container">
+            <video id="video" autoplay muted></video>
+            <canvas id="canvas" width="400" height="300" hidden></canvas>
+        </div>
+
+        <div class="side-panel">
+            
+            <div class="data-card">
+                <div class="label">Detected Character</div>
+                <div id="letter" class="val">-</div>
+            </div>
+
+            <div class="data-card">
+                <div class="label">Letter Sequence</div>
+                <div id="buffer" class="val">...</div>
+            </div>
+
+            <div class="data-card" style="flex-grow: 1;">
+                <div class="label">Smart Interpretation</div>
+                <div id="sentence" class="val">Start signing...</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="action-btn btn-clear" onclick="clearBuffer()">🧹 Reset</button>
+                <button class="action-btn btn-speak" onclick="speakSentence()">🔊 Speak Result</button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- LOGIC REMAINS IDENTICAL ---
+        let video = document.getElementById("video");
+        let canvas = document.getElementById("canvas");
+        let ctx = canvas.getContext("2d");
+        let lastSpoken = "";
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+            video.srcObject = stream;
+            video.play();
+            video.onloadedmetadata = () => {
+                setInterval(sendFrame, 150);
+            };
+        })
+        .catch(err => console.error("Camera error:", err));
+
+        function sendFrame() {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            let image = canvas.toDataURL("image/jpeg", 0.9);
+
+            fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: image })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("letter").innerText = data.letter || "-";
+                document.getElementById("buffer").innerText = data.buffer || "...";
+                document.getElementById("sentence").innerText = data.sentence || "Start signing...";
+
+                if (data.sentence && data.sentence !== lastSpoken) {
+                    speak(data.sentence);
+                    lastSpoken = data.sentence;
+                }
+            });
+        }
+
+        function speak(text) {
+            let speech = new SpeechSynthesisUtterance(text);
+            speech.lang = "en-IN"; // Professional Indian English accent
+            window.speechSynthesis.speak(speech);
+        }
+
+        function speakSentence() {
+            let text = document.getElementById("sentence").innerText;
+            if (text && text !== "Start signing...") speak(text);
+        }
+
+        function clearBuffer() {
+            fetch("/clear", { method: "POST" })
+            .then(() => {
+                document.getElementById("letter").innerText = "-";
+                document.getElementById("buffer").innerText = "...";
+                document.getElementById("sentence").innerText = "Start signing...";
+                lastSpoken = "";
+            });
+        }
+    </script>
+</body>
+</html>

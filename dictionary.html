@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISL Academy | Learning Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7b2ff7;
+            --secondary: #f107a3;
+            --bg: #0b1120;
+            --surface: #1e293b;
+            --accent: #4ade80;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* --- Modern Header --- */
+        .header {
+            padding: 60px 20px 30px;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(123, 47, 247, 0.15) 0%, transparent 70%);
+        }
+
+        .header h1 { font-size: 48px; font-weight: 800; margin: 0; letter-spacing: -2px; }
+        .header h1 span { background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header p { color: #94a3b8; font-size: 16px; margin-top: 10px; }
+
+        /* --- Progress Dashboard --- */
+        .progress-dashboard {
+            max-width: 900px;
+            margin: 0 auto 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-item { text-align: center; min-width: 100px; }
+        .stat-item div { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 800; margin-bottom: 5px; }
+        .stat-item span { font-size: 20px; font-weight: 800; color: #fff; }
+
+        .progress-bar-container { flex: 1; margin: 0 40px; }
+        .bar-bg { background: rgba(255,255,255,0.1); height: 10px; border-radius: 10px; overflow: hidden; }
+        .bar-fill { 
+            background: linear-gradient(to right, var(--primary), var(--secondary)); 
+            width: 0%; 
+            height: 100%; 
+            border-radius: 10px; 
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- Main Content Layout --- */
+        .main-layout {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.8fr 1fr;
+            gap: 30px;
+            padding: 0 30px 100px;
+        }
+
+        .video-box {
+            background: var(--surface);
+            border-radius: 32px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-viewport {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-viewport iframe {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border: none;
+        }
+
+        .video-meta { margin-top: 25px; padding: 0 10px; }
+        .video-meta h2 { font-size: 26px; margin: 0 0 10px; color: #fff; }
+        .video-meta p { color: #94a3b8; line-height: 1.6; font-size: 15px; }
+
+        /* --- Lesson Sidebar --- */
+        .curriculum-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 32px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .curriculum-header { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .curriculum-header h3 { margin: 0; font-size: 18px; color: var(--primary); }
+
+        .lesson-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .lesson-item:hover { background: rgba(255, 255, 255, 0.08); }
+        .lesson-item.active { 
+            border-color: var(--primary); 
+            background: rgba(123, 47, 247, 0.15); 
+            box-shadow: 0 0 20px rgba(123, 47, 247, 0.1);
+        }
+
+        .lesson-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .active .lesson-num { background: var(--primary); color: white; }
+
+        .lesson-info b { display: block; font-size: 14px; color: #f1f5f9; }
+        .lesson-info span { font-size: 12px; color: #64748b; }
+
+        .practice-cta {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 24px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .btn-launch { background: white; color: var(--bg); padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 800; display: inline-block; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>ISL <span>Mastery Course</span></h1>
+        <p>Your structured path to becoming fluent in Indian Sign Language</p>
+    </header>
+
+    <div class="progress-dashboard">
+        <div class="stat-item">
+            <div>Completed</div>
+            <span id="progress-text">01 / 12</span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="bar-bg"><div id="progress-bar" class="bar-fill"></div></div>
+        </div>
+        <div class="stat-item">
+            <div>Current Level</div>
+            <span id="level-text">Beginner</span>
+        </div>
+    </div>
+
+    <main class="main-layout">
+        
+        <div class="video-box">
+            <div class="video-viewport">
+                <!-- ID must be used for JS to change the video -->
+                <iframe id="main-video" src="https://www.youtube.com/embed/JPV-vboWfhY" allowfullscreen></iframe>
+            </div>
+            <div class="video-meta">
+                <h2 id="video-title">Lesson 1: Introduction to ISL</h2>
+                <p id="video-desc">Welcome to the first module of Indian Sign Language 101 with Pragya Gupta. Here we learn the foundation of visual communication.</p>
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <div class="curriculum-card">
+                <div class="curriculum-header">
+                    <h3>Course Curriculum</h3>
+                </div>
+                
+                <div class="lesson-list">
+                    <!-- Lesson 1 -->
+                    <div class="lesson-item active" onclick="changeVideo('JPV-vboWfhY', 1, 'Introduction to ISL', 'Learn the basics and foundational rules of box-signing in ISL.')">
+                        <div class="lesson-num">01</div>
+                        <div class="lesson-info">
+                            <b>ISL Introduction</b>
+                            <span>Pragya Gupta • 02:10</span>
+                        </div>
+                    </div>
+
+                    <!-- Lesson 2 -->
+                    <div class="lesson-item" onclick="changeVideo('qcdivQfA41Y', 2, 'The ISL Alphabet', 'Master the hand gestures for every letter from A to Z.')">
+                        <div class="lesson-num">02</div>
+                        <div class="lesson-info">
+                            <b>The ISL Alphabet</b>
+                            <span>Mastery • 09:06</span>
+                        </div>
+                    </div>
+
+                    <!-- Lesson 3 -->
+                    <div class="lesson-item" onclick="changeVideo('vnH2BmcSRMA', 3, 'Numerical System', 'Learn how to count and sign numbers in the Indian style.')">
+                        <div class="lesson-num">03</div>
+                        <div class="lesson-info">
+                            <b>Numbers & Counting</b>
+                            <span>Digits • 03:52</span>
+                        </div>
+                    </div>
+
+                    <!-- Locked Lesson -->
+                    <div class="lesson-item" style="opacity: 0.4; cursor: not-allowed;">
+                        <div class="lesson-num">04</div>
+                        <div class="lesson-info">
+                            <b>Daily Conversation</b>
+                            <span>Locked Content</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="practice-cta">
+                <h4 style="margin:0">Verify Skills</h4>
+                <p style="font-size: 13px; margin: 5px 0;">Use AI to test your signs.</p>
+                <a href="/interpreter" class="btn-launch">Open Camera</a>
+            </div>
+        </aside>
+
+    </main>
+
+    <script>
+        function changeVideo(videoId, lessonNum, title, desc) {
+            // 1. Update the YouTube Iframe
+            document.getElementById('main-video').src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1";
+            
+            // 2. Update the Titles and Description
+            document.getElementById('video-title').innerText = "Lesson " + lessonNum + ": " + title;
+            document.getElementById('video-desc').innerText = desc;
+
+            // 3. Update Progress Dashboard
+            const total = 12;
+            const progressText = (lessonNum < 10 ? "0" + lessonNum : lessonNum) + " / " + total;
+            document.getElementById('progress-text').innerText = progressText;
+
+            // 4. Update Progress Bar Width
+            const percentage = (lessonNum / total) * 100;
+            document.getElementById('progress-bar').style.width = percentage + "%";
+
+            // 5. Update Level Text
+            if(lessonNum >= 3) {
+                document.getElementById('level-text').innerText = "Intermediate";
+            }
+
+            // 6. Manage "Active" class in sidebar
+            const items = document.querySelectorAll('.lesson-item');
+            items.forEach(item => item.classList.remove('active'));
+            
+            // Find the clicked item and make it active
+            event.currentTarget.classList.add('active');
+        }
+
+        // Initialize progress bar on load to Lesson 1 (1/12)
+        window.onload = function() {
+            document.getElementById('progress-bar').style.width = (1/12 * 100) + "%";
+        };
+    </script>
+
+</body>
+</html>

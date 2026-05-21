@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ISL Interpreter</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .nav-links a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #6366f1;
+        }
+
+        /* PAGE SECTIONS */
+        .hero, .section, .app {
+            display: none;
+            padding: 60px;
+            animation: fade 0.5s ease;
+        }
+
+        .active {
+            display: block;
+        }
+
+        /* HERO */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(to right, #38bdf8, #6366f1);
+            color: white;
+        }
+
+        .hero-text {
+            width: 50%;
+        }
+
+        .hero-text h1 {
+            font-size: 50px;
+        }
+
+        .hero-img img {
+            width: 500px;
+            border-radius: 15px;
+        }
+
+        /* BUTTON */
+        .btn {
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: none;
+            background: #ff4b2b;
+            color: white;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* APP */
+        video {
+            border-radius: 10px;
+            border: 2px solid black;
+        }
+
+        .highlight {
+            color: #ff4b2b;
+            font-weight: bold;
+        }
+
+        iframe {
+            border-radius: 15px;
+        }
+
+        /* DARK MODE */
+        .dark {
+            background: #0f172a;
+            color: white;
+        }
+
+        /* ANIMATION */
+        @keyframes fade {
+            from {opacity:0; transform:translateY(20px);}
+            to {opacity:1; transform:translateY(0);}
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <h2>🤟 ISL Interpreter</h2>
+
+    <div class="nav-links">
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('dictionary')">Dictionary</a>
+        <a onclick="showPage('how')">How it Works</a>
+        <a onclick="showPage('about')">About</a>
+        <a onclick="toggleTheme()">🌙</a>
+    </div>
+</div>
+
+<!-- HOME -->
+<div class="hero active" id="home">
+
+    <div class="hero-text">
+        <h1>Communicate Without Barriers</h1>
+
+        <p>
+            AI-powered Indian Sign Language Interpreter that converts gestures
+            into text and speech in real time.
+        </p>
+
+        <button class="btn" onclick="showPage('app')">🚀 Start Interpreter</button>
+    </div>
+
+    <div class="hero-img">
+        <!-- IMPORTANT: keep image inside static/images -->
+        <img src="{{ url_for('static', filename='images/hero.png') }}">
+    </div>
+
+</div>
+
+<!-- INTERPRETER -->
+<div class="app" id="app">
+    <h2>Live Detection</h2>
+
+    <video id="video" width="400" autoplay muted></video>
+    <canvas id="canvas" width="400" height="300" hidden></canvas>
+
+    <h3>Letter: <span id="letter" class="highlight"></span></h3>
+    <h3>Detected: <span id="buffer" class="highlight"></span></h3>
+    <h3>Sentence: <span id="sentence" class="highlight"></span></h3>
+
+    <button class="btn" onclick="clearBuffer()">Clear</button>
+</div>
+
+<!-- DICTIONARY -->
+<div class="section" id="dictionary">
+    <h2>ISL Dictionary</h2>
+    <p>Learn Indian Sign Language visually</p>
+
+    <iframe width="560" height="315"
+        src="https://www.youtube.com/embed/qcdivQfA41Y"
+        allowfullscreen>
+    </iframe>
+</div>
+
+<!-- HOW -->
+<div class="section" id="how">
+    <h2>How It Works</h2>
+
+    <p>1. Turn on camera</p>
+    <p>2. Show hand gesture</p>
+    <p>3. System detects letters</p>
+    <p>4. Forms words & sentences</p>
+</div>
+
+<!-- ABOUT -->
+<div class="section" id="about">
+    <h2>Our Mission</h2>
+
+    <p>
+        We aim to bridge the communication gap between deaf and hearing individuals
+        using Artificial Intelligence and real-time gesture recognition.
+    </p>
+</div>
+
+<script>
+
+function showPage(id){
+    document.querySelectorAll('.hero, .section, .app')
+    .forEach(el => el.classList.remove('active'));
+
+    document.getElementById(id).classList.add('active');
+
+    if(id === "app"){
+        startCamera();
+    }
+}
+
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+}
+
+function startCamera(){
+    navigator.mediaDevices.getUserMedia({video:true})
+    .then(stream=>{
+        document.getElementById("video").srcObject = stream;
+        setInterval(sendFrame,200);
+    });
+}
+
+function sendFrame(){
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    ctx.drawImage(video,0,0,400,300);
+    const image = canvas.toDataURL("image/jpeg");
+
+    fetch("/predict",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({image:image})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        document.getElementById("letter").innerText = data.letter || "";
+        document.getElementById("buffer").innerText = data.buffer || "";
+        document.getElementById("sentence").innerText = data.sentence || "";
+    });
+}
+
+function clearBuffer(){
+    fetch("/clear",{method:"POST"});
+}
+
+</script>
+
+</body>
+</html>
