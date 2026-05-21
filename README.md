@@ -42,3 +42,4 @@ pip install pymysql
 OR install everything at once using:
 
 ## Run Project
+python app.py
